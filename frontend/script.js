@@ -403,7 +403,10 @@ function closeMenu() {
 }
 
 // ---------- Start ----------
-const API_URL = "http://localhost:3000/api/properties";
+const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
+const API_URL = IS_LOCAL
+  ? "http://localhost:3000/api/properties"
+  : "/api/properties";
 
 function fromDatabase(row) {
   return {
