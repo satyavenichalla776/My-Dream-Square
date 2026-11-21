@@ -403,13 +403,44 @@ function closeMenu() {
 }
 
 // ---------- Start ----------
+const API_URL = "http://localhost:3000/api/properties";
+
+function fromDatabase(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    location: row.location,
+    type: row.type,
+    priceLabel: row.price_label,
+    priceValue: row.price_value,
+    sizeLabel: row.size_label,
+    status: row.status,
+    approval: row.approval || "",
+    reraNo: row.rera_no || "",
+    amenities: row.amenities || [],
+    mapQuery: row.map_query || row.location,
+    image: (row.photo_paths && row.photo_paths[0]) || ""
+  };
+}
+
+async function loadProperties() {
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error("Server error " + response.status);
+    const rows = await response.json();
+    return rows.map(fromDatabase);
+  } catch (err) {
+    console.warn("Could not reach the server, showing sample data.", err);
+    return SAMPLE_PROPERTIES;
+  }
+}
+
 async function init() {
-  // Week 3: properties = await (await fetch("/api/properties")).json();
-  properties = SAMPLE_PROPERTIES;
+  $("#result-count").textContent = "Loading properties…";
+  properties = await loadProperties();
   fillDropdowns();
   renderCards(properties);
   drawSitePlan();
   wireEvents();
 }
-
 init();
