@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dream Square | Open plots and villas in Hyderabad</title>
+  <meta name="description" content="HMDA and TG RERA approved open plots and villas in Hyderabad. Browse layouts, download brochures and book a free site visit.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a href="#top" class="brand" aria-label="My Dream Square home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="3" />
+          <path d="M2 16h28M16 2v28" />
+          <rect x="16" y="2" width="14" height="14" class="fill" />
+        </svg>
+        <span>My Dream Square</span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      <nav id="main-nav" class="main-nav">
+        <a href="#listings" data-type-link="open_plot">Plots</a>
+        <a href="#listings" data-type-link="villa">Villas</a>
+        <a href="#sell">Sell your property</a>
+        <a href="#visit" class="btn btn-small">Book a site visit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO: the site plan is the memorable element -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Own a square of Hyderabad you can walk on.</h1>
+          <p class="lead">HMDA and TG RERA approved open plots and villas in Shamshabad, Mokila, Kollur and nearby growth corridors. See the layout, check what's still available, and visit the site with us for free.</p>
+
+          <form class="search" id="search-form" aria-label="Search properties">
+            <label>
+              <span>Location</span>
+              <select id="f-location"><option value="all">All locations</option></select>
+            </label>
+            <label>
+              <span>Budget</span>
+              <select id="f-budget">
+                <option value="all">Any budget</option>
+                <option value="0-5000000">Under ₹50 Lakhs</option>
+                <option value="5000000-10000000">₹50 Lakhs – ₹1 Cr</option>
+                <option value="10000000-20000000">₹1 Cr – ₹2 Cr</option>
+                <option value="20000000-999999999">Above ₹2 Cr</option>
+              </select>
+            </label>
+            <label>
+              <span>Type</span>
+              <select id="f-type">
+                <option value="all">Plots and villas</option>
+                <option value="open_plot">Open plots</option>
+                <option value="villa">Villas</option>
+              </select>
+            </label>
+            <button type="submit" class="btn">Show properties</button>
+          </form>
+        </div>
+
+        <figure class="plan-card">
+          <div class="plan-head">
+            <div>
+              <p class="plan-name">Green Valley, Shamshabad</p>
+              <p class="plan-sub">Layout plan (sample). Hover or tap a plot.</p>
+            </div>
+            <p class="plan-count"><strong id="plan-available">0</strong> plots open</p>
+          </div>
+          <svg id="site-plan" class="site-plan" viewBox="0 0 420 300" role="img" aria-label="Sample layout plan showing available, booked and sold plots"></svg>
+          <figcaption class="plan-foot">
+            <span class="key key-available">Available</span>
+            <span class="key key-booked">Booked</span>
+            <span class="key key-sold">Sold</span>
+            <span id="plan-tip" class="plan-tip" aria-live="polite">&nbsp;</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- LISTINGS -->
+    <section id="listings" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Properties you can visit this week</h2>
+          <p id="result-count" class="muted" aria-live="polite"></p>
+        </div>
+        <div id="property-grid" class="property-grid"></div>
+        <div id="empty-state" class="empty" hidden>
+          <p>No property matches these filters. Try a wider budget or choose "All locations".</p>
+          <button type="button" class="btn btn-ghost" id="reset-filters">Clear filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SITE VISIT BOOKING -->
+    <section id="visit" class="section visit">
+      <div class="wrap visit-grid">
+        <div>
+          <h2>Book a free site visit</h2>
+          <p>Pick a property and share your mobile number. We send a 6-digit code to confirm it's really you, then our team calls to fix a time. We pick you up from the nearest metro station.</p>
+          <ul class="checks">
+            <li>No charges for the visit</li>
+            <li>Original HMDA and RERA documents shown at the site</li>
+            <li>Your number goes only to our office, never shown on this website</li>
+          </ul>
+        </div>
+
+        <form id="visit-form" class="panel" novalidate>
+          <div id="step-details">
+            <label class="field">
+              <span>Your name</span>
+              <input type="text" id="v-name" autocomplete="name" required>
+            </label>
+            <label class="field">
+              <span>Mobile number</span>
+              <div class="phone">
+                <span class="prefix">+91</span>
+                <input type="tel" id="v-phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" autocomplete="tel-national" required>
+              </div>
+            </label>
+            <label class="field">
+              <span>Property</span>
+              <select id="v-property" required><option value="">Choose a property</option></select>
+            </label>
+            <label class="consent">
+              <input type="checkbox" id="v-consent">
+              <span>I agree that My Dream Square may call or message me about this property. See our <a href="#privacy">Privacy Policy</a>.</span>
+            </label>
+            <p class="form-error" id="v-error" role="alert"></p>
+            <button type="submit" class="btn btn-full" id="v-send" disabled>Send OTP</button>
+          </div>
+
+          <div id="step-otp" hidden>
+            <p>We sent a 6-digit code to <strong id="otp-phone"></strong>.</p>
+            <label class="field">
+              <span>Enter the code</span>
+              <input type="text" id="v-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="otp-input">
+            </label>
+            <p class="demo-note">Demo mode: SMS is not connected yet, so any 6 digits will work. Real OTP comes in Week 5.</p>
+            <p class="form-error" id="otp-error" role="alert"></p>
+            <button type="button" class="btn btn-full" id="v-verify">Confirm visit</button>
+            <div class="otp-actions">
+              <button type="button" class="link-btn" id="v-change">Change number</button>
+              <button type="button" class="link-btn" id="v-resend" disabled>Resend code in <span id="resend-timer">60</span>s</button>
+            </div>
+          </div>
+
+          <div id="step-done" hidden class="done">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+            <h3>Visit request confirmed</h3>
+            <p id="done-text"></p>
+            <button type="button" class="btn btn-ghost" id="v-again">Book another visit</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SELL PROPERTY -->
+    <section id="sell" class="section sell">
+      <div class="wrap sell-grid">
+        <div>
+          <h2>Want to sell your plot or villa?</h2>
+          <p>Tell us about your property. Our team checks the land documents with you by phone before anything is listed here. Nothing goes live without that check.</p>
+        </div>
+        <form id="sell-form" class="panel sell-form" novalidate>
+          <div class="two-col">
+            <label class="field"><span>Your name</span><input type="text" id="s-name" required></label>
+            <label class="field"><span>Mobile number</span><input type="tel" id="s-phone" inputmode="numeric" maxlength="10" required></label>
+          </div>
+          <div class="two-col">
+            <label class="field"><span>Location</span><input type="text" id="s-location" placeholder="e.g. Kollur" required></label>
+            <label class="field"><span>Size</span><input type="text" id="s-size" placeholder="e.g. 200 sq yd" required></label>
+          </div>
+          <div class="two-col">
+            <label class="field"><span>Expected price</span><input type="text" id="s-price" placeholder="e.g. ₹45 Lakhs"></label>
+            <label class="field"><span>Approval</span>
+              <select id="s-approval"><option>HMDA</option><option>DTCP</option><option>Gram Panchayat</option><option>Not sure</option></select>
+            </label>
+          </div>
+          <label class="consent">
+            <input type="checkbox" id="s-consent">
+            <span>I agree that My Dream Square may contact me about selling this property. See our <a href="#privacy">Privacy Policy</a>.</span>
+          </label>
+          <p class="form-error" id="s-error" role="alert"></p>
+          <button type="submit" class="btn">Send property details</button>
+          <p class="form-success" id="s-success" role="status" hidden>Thanks. We'll call you within one working day to check the documents.</p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="privacy">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">My Dream Square</p>
+        <p>Office address, Hyderabad, Telangana (sample)</p>
+        <p>TG RERA Reg. No: sample placeholder</p>
+      </div>
+      <div>
+        <p><a href="tel:+919000000000">+91 90000 00000</a> (sample)</p>
+        <p><a href="mailto:hello@mydreamsquare.in">hello@mydreamsquare.in</a></p>
+      </div>
+      <div>
+        <p><strong>Privacy:</strong> We use your name and number only to arrange visits and answer your enquiry. We never sell your data. To delete your details, email us.</p>
+      </div>
+    </div>
+    <p class="wrap copyright">© 2026 My Dream Square. Prices, approvals and plot status shown are sample data.</p>
+  </footer>
+
+  <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.3z"/></svg>
+    <span>Chat on WhatsApp</span>
+  </a>
+
+  <!-- DETAILS MODAL -->
+  <dialog id="details" class="details" aria-labelledby="d-title">
+    <div class="details-inner">
+      <button class="close" id="d-close" aria-label="Close details">×</button>
+      <p class="d-loc" id="d-loc"></p>
+      <h3 id="d-title"></h3>
+      <p class="d-price" id="d-price"></p>
+      <dl class="d-facts" id="d-facts"></dl>
+      <h4>Amenities</h4>
+      <ul class="d-amenities" id="d-amenities"></ul>
+      <div class="d-map"><iframe id="d-map" title="Property location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+      <div class="d-actions">
+        <button class="btn" id="d-book">Book a site visit</button>
+        <button class="btn btn-ghost" id="d-brochure">Get brochure</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
