@@ -1,17 +1,31 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const path = require("path");                          // NEW
+const bcrypt = require("bcryptjs");                    // NEW
+const jwt = require("jsonwebtoken");                   // NEW
+const cookieParser = require("cookie-parser");         // NEW
+const rateLimit = require("express-rate-limit");       // NEW
 const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
+app.set("trust proxy", 1);                             // NEW
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());                               // NEW
+
+// NEW: on your laptop, also serve the website from this server
+app.use(express.static(path.join(__dirname, "..", "frontend")));
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SECRET_KEY
 );
 
+const IS_PRODUCTION = process.env.NODE_ENV === "production";  // NEW
+const COOKIE_NAME = "mds_admin";                               // NEW
+
+// ---------- Public route ----------
 app.get("/api/properties", async (req, res) => {
   const { data, error } = await supabase
     .from("properties")
@@ -24,6 +38,129 @@ app.get("/api/properties", async (req, res) => {
     return res.status(500).json({ error: "Could not load properties" });
   }
   res.json(data);
+});
+
+// ---------- NEW: Admin login ----------
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  message: { error: "Too many login attempts. Try again in 15 minutes." }
+});
+
+app.post("/api/admin/login", loginLimiter, async (req, res) => {
+  const password = (req.body && req.body.password) || "";
+  const ok = await bcrypt.compare(password, process.env.ADMIN_PASSWORD_HASH || "");
+  if (!ok) {
+    return res.status(401).json({ error: "Wrong password" });
+  }
+
+  const token = jwt.sign({ role: "admin" }, process.env.JWT_SECRET, { expiresIn: "2h" });
+  res.cookie(COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: IS_PRODUCTION,
+    sameSite: "strict",
+    maxAge: 2 * 60 * 60 * 1000
+  });
+  res.json({ ok: true });
+});
+
+// NEW: the guard for admin-only routes
+function requireAdmin(req, res, next) {
+  const token = req.cookies[COOKIE_NAME];
+  if (!token) return res.status(401).json({ error: "Please log in" });
+  try {
+    jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    return res.status(401).json({ error: "Session expired. Please log in again." });
+  }
+}
+
+app.get("/api/admin/me", requireAdmin, (req, res) => {
+  res.json({ loggedIn: true });
+});
+
+app.post("/api/admin/logout", (req, res) => {
+  res.clearCookie(COOKIE_NAME);
+  res.json({ ok: true });
+});
+
+// ---------- NEW: Admin property routes ----------
+const TYPES = ["open_plot", "villa"];
+const STATUSES = ["available", "booked", "sold_out"];
+
+function cleanProperty(body) {
+  const p = {
+    title: String(body.title || "").trim(),
+    location: String(body.location || "").trim(),
+    type: body.type,
+    price_label: String(body.price_label || "").trim(),
+    price_value: Number(body.price_value),
+    size_label: String(body.size_label || "").trim(),
+    status: body.status || "available",
+    approval: String(body.approval || "").trim(),
+    rera_no: String(body.rera_no || "").trim(),
+    amenities: Array.isArray(body.amenities) ? body.amenities.map(String) : [],
+    map_query: String(body.map_query || "").trim(),
+    is_active: body.is_active !== false
+  };
+
+  if (!p.title || !p.location || !p.price_label || !p.size_label) {
+    return { error: "Title, location, price and size are required." };
+  }
+  if (!TYPES.includes(p.type)) return { error: "Type must be open_plot or villa." };
+  if (!STATUSES.includes(p.status)) return { error: "Status is not valid." };
+  if (!Number.isFinite(p.price_value) || p.price_value <= 0) {
+    return { error: "Price value must be a positive number." };
+  }
+  return { data: p };
+}
+
+app.get("/api/admin/properties", requireAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from("properties")
+    .select("*")
+    .order("created_at", { ascending: true });
+  if (error) return res.status(500).json({ error: "Could not load properties" });
+  res.json(data);
+});
+
+app.post("/api/admin/properties", requireAdmin, async (req, res) => {
+  const { data: p, error: invalid } = cleanProperty(req.body);
+  if (invalid) return res.status(400).json({ error: invalid });
+
+  const { data, error } = await supabase.from("properties").insert(p).select().single();
+  if (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not save property" });
+  }
+  res.status(201).json(data);
+});
+
+app.put("/api/admin/properties/:id", requireAdmin, async (req, res) => {
+  const { data: p, error: invalid } = cleanProperty(req.body);
+  if (invalid) return res.status(400).json({ error: invalid });
+
+  const { data, error } = await supabase
+    .from("properties")
+    .update({ ...p, updated_at: new Date().toISOString() })
+    .eq("id", req.params.id)
+    .select()
+    .single();
+  if (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not update property" });
+  }
+  res.json(data);
+});
+
+app.delete("/api/admin/properties/:id", requireAdmin, async (req, res) => {
+  const { error } = await supabase.from("properties").delete().eq("id", req.params.id);
+  if (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not delete property" });
+  }
+  res.json({ ok: true });
 });
 
 const PORT = process.env.PORT || 3000;

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | My Dream Square</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-wrap { max-width: 520px; margin: 4rem auto; padding: 0 1.25rem; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+    input[type="number"] { width: 100%; font: 1rem var(--body); color: var(--ink); padding: .7rem .75rem; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
+    [hidden] { display: none !important; }  
+  </style>
+</head>
+<body>
+  <main class="admin-wrap">
+
+    <section id="login-view" hidden>
+      <h1>Admin login</h1>
+      <form id="login-form" class="panel">
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="password" autocomplete="current-password" required>
+        </label>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button type="submit" class="btn btn-full">Log in</button>
+      </form>
+    </section>
+
+    <section id="dashboard-view" hidden>
+      <div class="admin-top">
+        <h1>Dashboard</h1>
+        <button class="btn btn-ghost btn-small" id="logout-btn">Log out</button>
+      </div>
+            <div class="panel" style="margin-bottom:1.5rem">
+        <h2 id="form-title" style="font-size:1.2rem">Add a property</h2>
+        <form id="property-form" novalidate>
+          <input type="hidden" id="p-id">
+          <label class="field"><span>Title</span><input type="text" id="p-title"></label>
+          <div class="two-col">
+            <label class="field"><span>Location</span><input type="text" id="p-location" placeholder="e.g. Shamshabad"></label>
+            <label class="field"><span>Type</span>
+              <select id="p-type"><option value="open_plot">Open plot</option><option value="villa">Villa</option></select>
+            </label>
+          </div>
+          <div class="two-col">
+            <label class="field"><span>Price (shown to buyers)</span><input type="text" id="p-price-label" placeholder="e.g. ₹48 Lakhs"></label>
+            <label class="field"><span>Price in rupees (number only)</span><input type="number" id="p-price-value" placeholder="e.g. 4800000"></label>
+          </div>
+          <div class="two-col">
+            <label class="field"><span>Size</span><input type="text" id="p-size" placeholder="e.g. 200 sq yd"></label>
+            <label class="field"><span>Status</span>
+              <select id="p-status"><option value="available">Available</option><option value="booked">Booked</option><option value="sold_out">Sold out</option></select>
+            </label>
+          </div>
+          <div class="two-col">
+            <label class="field"><span>Approval</span><input type="text" id="p-approval" placeholder="e.g. HMDA approved"></label>
+            <label class="field"><span>RERA number</span><input type="text" id="p-rera"></label>
+          </div>
+          <label class="field"><span>Amenities (separate with commas)</span><input type="text" id="p-amenities" placeholder="Gated layout, 40 ft roads, Street lights"></label>
+          <label class="field"><span>Map search text</span><input type="text" id="p-map" placeholder="e.g. Shamshabad, Hyderabad"></label>
+          <label class="consent"><input type="checkbox" id="p-active" checked><span>Show this property on the website</span></label>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <button type="submit" class="btn" id="save-btn">Add property</button>
+          <button type="button" class="btn btn-ghost" id="cancel-edit" hidden>Cancel edit</button>
+        </form>
+      </div>
+      
+      <div class="panel">
+        <h2 style="font-size:1.2rem">Live properties</h2>
+        <p class="form-error" id="list-error" role="alert"></p>
+        <ul id="property-list" class="admin-list"></ul>
+      </div>
+    </section>
+
+  </main>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -2,6 +2,11 @@
    My Dream Square — storefront styles
    Palette: survey green on cool field white, turmeric for actions
    ========================================================= */
+
+  .admin-wrap { max-width: 760px; }
+  .admin-list { list-style: none; padding: 0; margin: 0; }
+  .admin-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  .admin-list .meta { color: var(--ink-soft); font-size: .92rem; }
 :root {
   --ink: #1f2a24;
   --ink-soft: #4b5a51;
