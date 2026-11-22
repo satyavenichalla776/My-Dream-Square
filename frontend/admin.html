@@ -10,7 +10,11 @@
     .admin-wrap { max-width: 520px; margin: 4rem auto; padding: 0 1.25rem; }
     .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
     input[type="number"] { width: 100%; font: 1rem var(--body); color: var(--ink); padding: .7rem .75rem; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
-    [hidden] { display: none !important; }  
+    [hidden] { display: none !important; } 
+    .photo-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+    .photo-list figure { margin: 0; position: relative; }
+    .photo-list img { width: 96px; height: 72px; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+    .photo-list button { position: absolute; top: 2px; right: 2px; background: #fff; border: 1px solid var(--line); border-radius: 50%; width: 22px; height: 22px; cursor: pointer; line-height: 1; } 
   </style>
 </head>
 <body>
@@ -60,6 +64,12 @@
           </div>
           <label class="field"><span>Amenities (separate with commas)</span><input type="text" id="p-amenities" placeholder="Gated layout, 40 ft roads, Street lights"></label>
           <label class="field"><span>Map search text</span><input type="text" id="p-map" placeholder="e.g. Shamshabad, Hyderabad"></label>
+          <div class="field">
+            <span>Photos (JPG, PNG or WebP, under 5 MB)</span>
+            <input type="file" id="p-photo" accept="image/jpeg,image/png,image/webp">
+            <p class="meta" id="photo-status"></p>
+            <div id="photo-list" class="photo-list"></div>
+          </div>
           <label class="consent"><input type="checkbox" id="p-active" checked><span>Show this property on the website</span></label>
           <p class="form-error" id="form-error" role="alert"></p>
           <button type="submit" class="btn" id="save-btn">Add property</button>

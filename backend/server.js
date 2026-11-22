@@ -5,7 +5,8 @@ const path = require("path");                          // NEW
 const bcrypt = require("bcryptjs");                    // NEW
 const jwt = require("jsonwebtoken");                   // NEW
 const cookieParser = require("cookie-parser");         // NEW
-const rateLimit = require("express-rate-limit");       // NEW
+const rateLimit = require("express-rate-limit");
+const multer = require("multer");       // NEW
 const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
@@ -102,6 +103,7 @@ function cleanProperty(body) {
     rera_no: String(body.rera_no || "").trim(),
     amenities: Array.isArray(body.amenities) ? body.amenities.map(String) : [],
     map_query: String(body.map_query || "").trim(),
+        photo_paths: Array.isArray(body.photo_paths) ? body.photo_paths.map(String).slice(0, 10) : [],
     is_active: body.is_active !== false
   };
 
@@ -161,6 +163,35 @@ app.delete("/api/admin/properties/:id", requireAdmin, async (req, res) => {
     return res.status(500).json({ error: "Could not delete property" });
   }
   res.json({ ok: true });
+});
+// ---------- NEW: Photo upload ----------
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 }
+});
+const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+app.post("/api/admin/upload-photo", requireAdmin, (req, res) => {
+  upload.single("photo")(req, res, async (err) => {
+    if (err) return res.status(400).json({ error: "Photo must be under 5 MB." });
+    if (!req.file) return res.status(400).json({ error: "Choose a photo first." });
+
+    const ext = PHOTO_TYPES[req.file.mimetype];
+    if (!ext) return res.status(400).json({ error: "Only JPG, PNG or WebP photos are allowed." });
+
+    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage
+      .from("property-photos")
+      .upload(fileName, req.file.buffer, { contentType: req.file.mimetype });
+
+    if (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Could not upload photo." });
+    }
+
+    const { data } = supabase.storage.from("property-photos").getPublicUrl(fileName);
+    res.status(201).json({ url: data.publicUrl });
+  });
 });
 
 const PORT = process.env.PORT || 3000;

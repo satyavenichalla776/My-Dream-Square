@@ -85,6 +85,8 @@ function resetForm() {
   $("#save-btn").textContent = "Add property";
   $("#cancel-edit").hidden = true;
   $("#form-error").textContent = "";
+  currentPhotos = [];
+  renderPhotos();
 }
 
 function fillForm(p) {
@@ -106,6 +108,8 @@ function fillForm(p) {
   $("#cancel-edit").hidden = false;
   $("#form-error").textContent = "";
   window.scrollTo({ top: 0, behavior: "smooth" });
+  currentPhotos = [...(p.photo_paths || [])];
+  renderPhotos();
 }
 
 $("#property-list").addEventListener("click", (e) => {
@@ -132,7 +136,8 @@ $("#property-form").addEventListener("submit", async (e) => {
     rera_no: $("#p-rera").value,
     amenities: $("#p-amenities").value.split(",").map((a) => a.trim()).filter(Boolean),
     map_query: $("#p-map").value,
-    is_active: $("#p-active").checked
+    is_active: $("#p-active").checked,
+    photo_paths: currentPhotos
   };
 
   const res = await fetch(id ? `/api/admin/properties/${id}` : "/api/admin/properties", {
@@ -150,6 +155,43 @@ $("#property-form").addEventListener("submit", async (e) => {
     const data = await res.json();
     $("#form-error").textContent = data.error || "Could not save.";
   }
+});
+
+let currentPhotos = [];
+
+function renderPhotos() {
+  $("#photo-list").innerHTML = currentPhotos.map((url, i) => `
+    <figure>
+      <img src="${escapeHtml(url)}" alt="Photo ${i + 1}">
+      <button type="button" data-remove-photo="${i}" aria-label="Remove photo">×</button>
+    </figure>`).join("");
+}
+
+$("#p-photo").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $("#photo-status").textContent = "Uploading…";
+
+  const formData = new FormData();
+  formData.append("photo", file);
+  const res = await fetch("/api/admin/upload-photo", { method: "POST", body: formData });
+  const data = await res.json();
+
+  if (res.ok) {
+    currentPhotos.push(data.url);
+    renderPhotos();
+    $("#photo-status").textContent = "Uploaded. Click Add property / Save changes to keep it.";
+  } else {
+    $("#photo-status").textContent = data.error || "Upload failed.";
+  }
+  e.target.value = "";
+});
+
+$("#photo-list").addEventListener("click", (e) => {
+  const i = e.target.dataset.removePhoto;
+  if (i === undefined) return;
+  currentPhotos.splice(Number(i), 1);
+  renderPhotos();
 });
 
 checkLogin();
