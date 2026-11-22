@@ -225,7 +225,7 @@ function startResendTimer() {
   }, 1000);
 }
 
-function handleSendOtp(e) {
+async function handleSendOtp(e) {
   e.preventDefault();
   const name = $("#v-name").value.trim();
   const phone = $("#v-phone").value.trim();
@@ -238,12 +238,41 @@ function handleSendOtp(e) {
   if (!$("#v-consent").checked) return (err.textContent = "Tick the consent box to continue.");
   err.textContent = "";
 
-  // Week 5: here we call Firebase signInWithPhoneNumber(...)
-  $("#otp-phone").textContent = `+91 ${phone.slice(0, 5)} ${phone.slice(5)}`;
-  showStep("otp");
-  $("#v-otp").value = "";
-  $("#v-otp").focus();
-  startResendTimer();
+  const btn = $("#v-send");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+
+  try {
+    const res = await fetch(API_BASE + "/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lead_type: intent,
+        name,
+        phone,
+        property_id: prop,
+        consent: true
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      err.textContent = data.error || "Could not send. Please try again.";
+      return;
+    }
+
+    const p = properties.find((x) => x.id === prop);
+    const first = name.split(" ")[0];
+    $("#step-done h3").textContent = intent === "brochure" ? "Request received" : "Visit request received";
+    $("#done-text").textContent = intent === "brochure"
+      ? `Thanks, ${first}. We'll send the ${p.title} brochure to you on WhatsApp shortly.`
+      : `Thanks, ${first}. Our team will call you today to fix a time to visit ${p.title}, ${p.location}.`;
+    showStep("done");
+  } catch {
+    err.textContent = "Network problem. Check your internet and try again.";
+  } finally {
+    btn.disabled = !$("#v-consent").checked;
+    btn.textContent = intent === "brochure" ? "Get brochure" : "Book my visit";
+  }
 }
 
 function handleVerify() {
@@ -266,17 +295,50 @@ function handleVerify() {
 }
 
 // ---------- Sell form ----------
-function handleSell(e) {
+async function handleSell(e) {
   e.preventDefault();
   const err = $("#s-error");
+  const form = e.target;
   const required = ["#s-name", "#s-phone", "#s-location", "#s-size"];
   if (required.some((id) => !$(id).value.trim())) return (err.textContent = "Fill in your name, mobile, location and size.");
   if (!/^[6-9]\d{9}$/.test($("#s-phone").value.trim())) return (err.textContent = "Enter a valid 10-digit Indian mobile number.");
   if (!$("#s-consent").checked) return (err.textContent = "Tick the consent box to continue.");
   err.textContent = "";
-  // Week 6: OTP check, then POST /api/leads with lead_type "sell"
-  $("#s-success").hidden = false;
-  e.target.reset();
+
+  const btn = form.querySelector("button[type=submit]");
+  btn.disabled = true;
+  btn.textContent = "Sending…";
+
+  try {
+    const res = await fetch(API_BASE + "/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        lead_type: "sell",
+        name: $("#s-name").value,
+        phone: $("#s-phone").value,
+        consent: true,
+        seller_details: {
+          location: $("#s-location").value,
+          size: $("#s-size").value,
+          price: $("#s-price").value,
+          approval: $("#s-approval").value
+        }
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      err.textContent = data.error || "Could not send. Please try again.";
+      return;
+    }
+    $("#s-success").hidden = false;
+    form.reset();
+  } catch {
+    err.textContent = "Network problem. Check your internet and try again.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send property details";
+  }
 }
 
 // ---------- Site plan (hero) ----------
@@ -407,6 +469,8 @@ const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 const API_URL = IS_LOCAL
   ? "http://localhost:3000/api/properties"
   : "/api/properties";
+
+const API_BASE = IS_LOCAL ? "http://localhost:3000" : "";
 
 function fromDatabase(row) {
   return {

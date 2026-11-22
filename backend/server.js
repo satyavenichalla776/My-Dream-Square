@@ -194,6 +194,61 @@ app.post("/api/admin/upload-photo", requireAdmin, (req, res) => {
   });
 });
 
+// ---------- NEW: Public lead form ----------
+const leadLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  message: { error: "Too many requests. Please try again in an hour or call us." }
+});
+
+const LEAD_TYPES = ["site_visit", "brochure", "sell"];
+
+app.post("/api/leads", leadLimiter, async (req, res) => {
+  const body = req.body || {};
+  const leadType = body.lead_type;
+  const name = String(body.name || "").trim().slice(0, 80);
+  const phone = String(body.phone || "").replace(/\D/g, "");
+
+  if (!LEAD_TYPES.includes(leadType)) return res.status(400).json({ error: "Invalid request." });
+  if (name.length < 2) return res.status(400).json({ error: "Enter your name." });
+  if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: "Enter a valid 10-digit mobile number." });
+  if (body.consent !== true) return res.status(400).json({ error: "Please tick the consent box." });
+
+  const lead = {
+    lead_type: leadType,
+    name,
+    phone,
+    consent_at: new Date().toISOString()
+  };
+
+  if (leadType === "sell") {
+    const s = body.seller_details || {};
+    lead.seller_details = {
+      location: String(s.location || "").slice(0, 80),
+      size: String(s.size || "").slice(0, 40),
+      price: String(s.price || "").slice(0, 40),
+      approval: String(s.approval || "").slice(0, 40)
+    };
+  } else {
+    const { data: property } = await supabase
+      .from("properties")
+      .select("id, title")
+      .eq("id", body.property_id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (!property) return res.status(400).json({ error: "Choose a property." });
+    lead.property_id = property.id;
+    lead.property_title = property.title;
+  }
+
+  const { error } = await supabase.from("leads").insert(lead);
+  if (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not save your request. Please call us." });
+  }
+  res.status(201).json({ ok: true });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
