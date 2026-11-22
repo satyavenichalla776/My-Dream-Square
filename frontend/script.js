@@ -251,7 +251,8 @@ async function handleSendOtp(e) {
         name,
         phone,
         property_id: prop,
-        consent: true
+        consent: true,
+        turnstile_token: turnstileToken("visit")
       })
     });
     const data = await res.json();
@@ -270,6 +271,7 @@ async function handleSendOtp(e) {
   } catch {
     err.textContent = "Network problem. Check your internet and try again.";
   } finally {
+    resetTurnstile("visit");
     btn.disabled = !$("#v-consent").checked;
     btn.textContent = intent === "brochure" ? "Get brochure" : "Book my visit";
   }
@@ -318,6 +320,7 @@ async function handleSell(e) {
         name: $("#s-name").value,
         phone: $("#s-phone").value,
         consent: true,
+        turnstile_token: turnstileToken("sell"),
         seller_details: {
           location: $("#s-location").value,
           size: $("#s-size").value,
@@ -336,6 +339,7 @@ async function handleSell(e) {
   } catch {
     err.textContent = "Network problem. Check your internet and try again.";
   } finally {
+    resetTurnstile("sell");
     btn.disabled = false;
     btn.textContent = "Send property details";
   }
@@ -471,6 +475,26 @@ const API_URL = IS_LOCAL
   : "/api/properties";
 
 const API_BASE = IS_LOCAL ? "http://localhost:3000" : "";
+
+const turnstileIds = {};
+
+window.onTurnstileLoad = async function () {
+  try {
+    const res = await fetch(API_BASE + "/api/config");
+    const { turnstileSiteKey } = await res.json();
+    turnstileIds.visit = turnstile.render("#v-turnstile", { sitekey: turnstileSiteKey });
+    turnstileIds.sell = turnstile.render("#s-turnstile", { sitekey: turnstileSiteKey });
+  } catch (err) {
+    console.warn("Security check could not load", err);
+  }
+};
+
+function turnstileToken(form) {
+  return window.turnstile ? turnstile.getResponse(turnstileIds[form]) : "";
+}
+function resetTurnstile(form) {
+  if (window.turnstile && turnstileIds[form] !== undefined) turnstile.reset(turnstileIds[form]);
+}
 
 function fromDatabase(row) {
   return {

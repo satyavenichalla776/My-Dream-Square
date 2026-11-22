@@ -194,6 +194,30 @@ app.post("/api/admin/upload-photo", requireAdmin, (req, res) => {
   });
 });
 
+// ---------- NEW: Turnstile check ----------
+async function verifyTurnstile(token, ip) {
+  if (!token) return false;
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({
+        secret: process.env.TURNSTILE_SECRET || "",
+        response: token,
+        remoteip: ip
+      })
+    });
+    const data = await res.json();
+    return data.success === true;
+  } catch (err) {
+    console.error("Turnstile check failed", err);
+    return false;
+  }
+}
+
+app.get("/api/config", (req, res) => {
+  res.json({ turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || "" });
+});
+
 // ---------- NEW: Public lead form ----------
 const leadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -213,6 +237,8 @@ app.post("/api/leads", leadLimiter, async (req, res) => {
   if (name.length < 2) return res.status(400).json({ error: "Enter your name." });
   if (!/^[6-9]\d{9}$/.test(phone)) return res.status(400).json({ error: "Enter a valid 10-digit mobile number." });
   if (body.consent !== true) return res.status(400).json({ error: "Please tick the consent box." });
+  const human = await verifyTurnstile(body.turnstile_token, req.ip);
+  if (!human) return res.status(400).json({ error: "Please complete the security check and try again." });
 
   const lead = {
     lead_type: leadType,

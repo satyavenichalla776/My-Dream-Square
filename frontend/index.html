@@ -132,6 +132,7 @@
               <span>Property</span>
               <select id="v-property" required><option value="">Choose a property</option></select>
             </label>
+            <div id="v-turnstile" style="margin-bottom:1rem"></div>
             <label class="consent">
               <input type="checkbox" id="v-consent">
               <span>I agree that My Dream Square may call or message me about this property. See our <a href="#privacy">Privacy Policy</a>.</span>
@@ -187,6 +188,7 @@
               <select id="s-approval"><option>HMDA</option><option>DTCP</option><option>Gram Panchayat</option><option>Not sure</option></select>
             </label>
           </div>
+          <div id="s-turnstile" style="margin-bottom:1rem"></div>
           <label class="consent">
             <input type="checkbox" id="s-consent">
             <span>I agree that My Dream Square may contact me about selling this property. See our <a href="#privacy">Privacy Policy</a>.</span>
@@ -242,5 +244,6 @@
   </dialog>
 
   <script src="script.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
 </body>
 </html>
