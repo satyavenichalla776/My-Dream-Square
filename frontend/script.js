@@ -267,6 +267,10 @@ async function handleSendOtp(e) {
     $("#done-text").textContent = intent === "brochure"
       ? `Thanks, ${first}. We'll send the ${p.title} brochure to you on WhatsApp shortly.`
       : `Thanks, ${first}. Our team will call you today to fix a time to visit ${p.title}, ${p.location}.`;
+    const waMsg = intent === "brochure"
+      ? `Hi, I requested the brochure for ${p.title}, ${p.location}. Name: ${name}.`
+      : `Hi, I booked a site visit for ${p.title}, ${p.location}. Name: ${name}.`;
+    $("#wa-confirm").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
     showStep("done");
   } catch {
     err.textContent = "Network problem. Check your internet and try again.";

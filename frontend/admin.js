@@ -1,11 +1,44 @@
 const $ = (sel) => document.querySelector(sel);
 
+const STATUS_TEXT = { available: "Available", booked: "Booked", sold_out: "Sold out" };
+const LEAD_TEXT = { site_visit: "Site visit", brochure: "Brochure", sell: "Wants to sell" };
+
+let allRows = [];
+let currentPhotos = [];
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text == null ? "" : String(text);
+  return div.innerHTML;
+}
+
+// ---------- Views and tabs ----------
 function show(view) {
   $("#login-view").hidden = view !== "login";
   $("#dashboard-view").hidden = view !== "dashboard";
-  if (view === "dashboard") loadProperties();
+  if (view === "dashboard") {
+    loadLeads();
+    loadProperties();
+  }
 }
 
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach((t) => {
+    t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false");
+  });
+  $("#tab-leads").hidden = name !== "leads";
+  $("#tab-properties").hidden = name !== "properties";
+  $("#tab-add").hidden = name !== "add";
+}
+
+document.querySelector(".tabs").addEventListener("click", (e) => {
+  const tab = e.target.closest(".tab");
+  if (!tab) return;
+  if (tab.dataset.tab === "add") resetForm();
+  showTab(tab.dataset.tab);
+});
+
+// ---------- Login ----------
 async function checkLogin() {
   const res = await fetch("/api/admin/me");
   show(res.ok ? "dashboard" : "login");
@@ -14,13 +47,11 @@ async function checkLogin() {
 $("#login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("#login-error").textContent = "";
-
   const res = await fetch("/api/admin/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ password: $("#password").value })
   });
-
   if (res.ok) {
     $("#password").value = "";
     show("dashboard");
@@ -35,14 +66,41 @@ $("#logout-btn").addEventListener("click", async () => {
   show("login");
 });
 
-const STATUS_TEXT = { available: "Available", booked: "Booked", sold_out: "Sold out" };
-
-function escapeHtml(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+// ---------- Leads ----------
+async function loadLeads() {
+  $("#leads-error").textContent = "";
+  const res = await fetch("/api/admin/leads");
+  if (res.status === 401) return show("login");
+  if (!res.ok) {
+    $("#leads-error").textContent = "Could not load leads.";
+    return;
+  }
+  const leads = await res.json();
+  $("#leads-count").textContent = `(${leads.length})`;
+  if (leads.length === 0) {
+    $("#lead-list").innerHTML = "<li>No leads yet. New enquiries from the website will appear here.</li>";
+    return;
+  }
+  $("#lead-list").innerHTML = leads.map((l) => {
+    const what = l.lead_type === "sell"
+      ? `${escapeHtml(l.seller_details?.location)} ${escapeHtml(l.seller_details?.size)} ${l.seller_details?.price ? "| " + escapeHtml(l.seller_details.price) : ""}`
+      : escapeHtml(l.property_title || "Property removed");
+    const when = new Date(l.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+    return `
+    <li>
+      <div>
+        <div class="lead-top">
+          <strong>${escapeHtml(l.name)}</strong>
+          <span class="tag ${l.lead_type}">${LEAD_TEXT[l.lead_type]}</span>
+        </div>
+        <div class="meta">${what} | ${when}</div>
+      </div>
+      <a class="btn btn-ghost btn-small" href="tel:+91${escapeHtml(l.phone)}">Call +91 ${escapeHtml(l.phone)}</a>
+    </li>`;
+  }).join("");
 }
 
+// ---------- Properties ----------
 async function loadProperties() {
   $("#list-error").textContent = "";
   const res = await fetch("/api/admin/properties");
@@ -51,15 +109,15 @@ async function loadProperties() {
     $("#list-error").textContent = "Could not load properties.";
     return;
   }
-  const rows = await res.json();
-  allRows = rows;
-  $("#property-list").innerHTML = rows.map((p) => `
+  allRows = await res.json();
+  $("#props-count").textContent = `(${allRows.length})`;
+  $("#property-list").innerHTML = allRows.map((p) => `
     <li>
       <div>
         <strong>${escapeHtml(p.title)}</strong>
         <div class="meta">${escapeHtml(p.location)} | ${escapeHtml(p.price_label)} | ${STATUS_TEXT[p.status]}${p.is_active ? "" : " | Hidden"}</div>
       </div>
-      <span>
+      <span class="list-actions">
         <button class="btn btn-small" data-edit="${p.id}">Edit</button>
         <button class="btn btn-ghost btn-small" data-delete="${p.id}">Delete</button>
       </span>
@@ -67,24 +125,36 @@ async function loadProperties() {
 }
 
 $("#property-list").addEventListener("click", async (e) => {
-  const id = e.target.dataset.delete;
-  if (!id) return;
-  if (!confirm("Delete this property? This cannot be undone.")) return;
+  const editId = e.target.dataset.edit;
+  const deleteId = e.target.dataset.delete;
 
-  const res = await fetch(`/api/admin/properties/${id}`, { method: "DELETE" });
-  if (res.ok) loadProperties();
-  else $("#list-error").textContent = "Could not delete. Try again.";
+  if (editId) {
+    const p = allRows.find((row) => row.id === editId);
+    if (p) {
+      fillForm(p);
+      showTab("add");
+    }
+    return;
+  }
+
+  if (deleteId) {
+    if (!confirm("Delete this property? This cannot be undone.")) return;
+    const res = await fetch(`/api/admin/properties/${deleteId}`, { method: "DELETE" });
+    if (res.ok) loadProperties();
+    else $("#list-error").textContent = "Could not delete. Try again.";
+  }
 });
 
-let allRows = [];
-
+// ---------- Add / edit form ----------
 function resetForm() {
   $("#property-form").reset();
   $("#p-id").value = "";
   $("#form-title").textContent = "Add a property";
   $("#save-btn").textContent = "Add property";
+  $("#add-tab").textContent = "Add property";
   $("#cancel-edit").hidden = true;
   $("#form-error").textContent = "";
+  $("#photo-status").textContent = "";
   currentPhotos = [];
   renderPhotos();
 }
@@ -105,21 +175,18 @@ function fillForm(p) {
   $("#p-active").checked = p.is_active;
   $("#form-title").textContent = "Edit: " + p.title;
   $("#save-btn").textContent = "Save changes";
+  $("#add-tab").textContent = "Editing";
   $("#cancel-edit").hidden = false;
   $("#form-error").textContent = "";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  $("#photo-status").textContent = "";
   currentPhotos = [...(p.photo_paths || [])];
   renderPhotos();
 }
 
-$("#property-list").addEventListener("click", (e) => {
-  const id = e.target.dataset.edit;
-  if (!id) return;
-  const p = allRows.find((row) => row.id === id);
-  if (p) fillForm(p);
+$("#cancel-edit").addEventListener("click", () => {
+  resetForm();
+  showTab("properties");
 });
-
-$("#cancel-edit").addEventListener("click", resetForm);
 
 $("#property-form").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -148,7 +215,8 @@ $("#property-form").addEventListener("submit", async (e) => {
 
   if (res.ok) {
     resetForm();
-    loadProperties();
+    await loadProperties();
+    showTab("properties");
   } else if (res.status === 401) {
     show("login");
   } else {
@@ -157,8 +225,7 @@ $("#property-form").addEventListener("submit", async (e) => {
   }
 });
 
-let currentPhotos = [];
-
+// ---------- Photos ----------
 function renderPhotos() {
   $("#photo-list").innerHTML = currentPhotos.map((url, i) => `
     <figure>
@@ -171,12 +238,10 @@ $("#p-photo").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   $("#photo-status").textContent = "Uploading…";
-
   const formData = new FormData();
   formData.append("photo", file);
   const res = await fetch("/api/admin/upload-photo", { method: "POST", body: formData });
   const data = await res.json();
-
   if (res.ok) {
     currentPhotos.push(data.url);
     renderPhotos();
@@ -193,5 +258,5 @@ $("#photo-list").addEventListener("click", (e) => {
   currentPhotos.splice(Number(i), 1);
   renderPhotos();
 });
-
+ 
 checkLogin();

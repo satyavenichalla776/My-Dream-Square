@@ -164,6 +164,19 @@ app.delete("/api/admin/properties/:id", requireAdmin, async (req, res) => {
   }
   res.json({ ok: true });
 });
+// ---------- NEW: Admin leads list ----------
+app.get("/api/admin/leads", requireAdmin, async (req, res) => {
+  const { data, error } = await supabase
+    .from("leads")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Could not load leads" });
+  }
+  res.json(data);
+});
 // ---------- NEW: Photo upload ----------
 const upload = multer({
   storage: multer.memoryStorage(),
