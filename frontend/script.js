@@ -271,6 +271,14 @@ async function handleSendOtp(e) {
       ? `Hi, I requested the brochure for ${p.title}, ${p.location}. Name: ${name}.`
       : `Hi, I booked a site visit for ${p.title}, ${p.location}. Name: ${name}.`;
     $("#wa-confirm").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+    const link = $("#brochure-link");
+    if (intent === "brochure" && data.brochureUrl) {
+      link.href = data.brochureUrl;
+      link.hidden = false;
+      $("#done-text").textContent = `Thanks, ${first}. Your ${p.title} brochure is ready. The link works for 10 minutes.`;
+    } else {
+      link.hidden = true;
+    }
     showStep("done");
   } catch {
     err.textContent = "Network problem. Check your internet and try again.";

@@ -5,6 +5,7 @@ const LEAD_TEXT = { site_visit: "Site visit", brochure: "Brochure", sell: "Wants
 
 let allRows = [];
 let currentPhotos = [];
+let currentBrochure = null;
 
 function escapeHtml(text) {
   const div = document.createElement("div");
@@ -156,6 +157,8 @@ function resetForm() {
   $("#form-error").textContent = "";
   $("#photo-status").textContent = "";
   currentPhotos = [];
+  currentBrochure = null;
+  $("#brochure-status").textContent = "";
   renderPhotos();
 }
 
@@ -180,6 +183,8 @@ function fillForm(p) {
   $("#form-error").textContent = "";
   $("#photo-status").textContent = "";
   currentPhotos = [...(p.photo_paths || [])];
+  currentBrochure = p.brochure_path || null;
+  $("#brochure-status").textContent = currentBrochure ? "Brochure attached ✓" : "No brochure yet.";
   renderPhotos();
 }
 
@@ -204,7 +209,8 @@ $("#property-form").addEventListener("submit", async (e) => {
     amenities: $("#p-amenities").value.split(",").map((a) => a.trim()).filter(Boolean),
     map_query: $("#p-map").value,
     is_active: $("#p-active").checked,
-    photo_paths: currentPhotos
+    photo_paths: currentPhotos,
+    brochure_path: currentBrochure
   };
 
   const res = await fetch(id ? `/api/admin/properties/${id}` : "/api/admin/properties", {
@@ -259,4 +265,22 @@ $("#photo-list").addEventListener("click", (e) => {
   renderPhotos();
 });
  
+// ---------- Brochure ----------
+$("#p-brochure").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $("#brochure-status").textContent = "Uploading…";
+  const formData = new FormData();
+  formData.append("brochure", file);
+  const res = await fetch("/api/admin/upload-brochure", { method: "POST", body: formData });
+  const data = await res.json();
+  if (res.ok) {
+    currentBrochure = data.path;
+    $("#brochure-status").textContent = "Uploaded. Click Add property / Save changes to keep it.";
+  } else {
+    $("#brochure-status").textContent = data.error || "Upload failed.";
+  }
+  e.target.value = "";
+});
+
 checkLogin();

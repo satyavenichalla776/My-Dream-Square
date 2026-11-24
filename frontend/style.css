@@ -326,3 +326,4 @@ select:focus, input:focus { border-color: var(--green); outline: none; box-shado
   .wa-float { padding: .8rem; }
   .plan-tip { margin-left: 0; width: 100%; }
 }
+[hidden] { display: none !important; }

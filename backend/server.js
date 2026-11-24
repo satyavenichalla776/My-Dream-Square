@@ -104,6 +104,7 @@ function cleanProperty(body) {
     amenities: Array.isArray(body.amenities) ? body.amenities.map(String) : [],
     map_query: String(body.map_query || "").trim(),
         photo_paths: Array.isArray(body.photo_paths) ? body.photo_paths.map(String).slice(0, 10) : [],
+    brochure_path: String(body.brochure_path || "").trim() || null,
     is_active: body.is_active !== false
   };
 
@@ -207,6 +208,33 @@ app.post("/api/admin/upload-photo", requireAdmin, (req, res) => {
   });
 });
 
+// ---------- NEW: Brochure upload (private bucket) ----------
+const uploadPdf = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }
+});
+
+app.post("/api/admin/upload-brochure", requireAdmin, (req, res) => {
+  uploadPdf.single("brochure")(req, res, async (err) => {
+    if (err) return res.status(400).json({ error: "Brochure must be under 10 MB." });
+    if (!req.file) return res.status(400).json({ error: "Choose a PDF first." });
+    if (req.file.mimetype !== "application/pdf") {
+      return res.status(400).json({ error: "Only PDF files are allowed." });
+    }
+
+    const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.pdf`;
+    const { error } = await supabase.storage
+      .from("brochures")
+      .upload(fileName, req.file.buffer, { contentType: "application/pdf" });
+
+    if (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Could not upload brochure." });
+    }
+    res.status(201).json({ path: fileName });
+  });
+});
+
 // ---------- NEW: Turnstile check ----------
 async function verifyTurnstile(token, ip) {
   if (!token) return false;
@@ -302,6 +330,7 @@ app.post("/api/leads", leadLimiter, async (req, res) => {
     consent_at: new Date().toISOString()
   };
 
+  let brochurePath = null;
   if (leadType === "sell") {
     const s = body.seller_details || {};
     lead.seller_details = {
@@ -313,13 +342,14 @@ app.post("/api/leads", leadLimiter, async (req, res) => {
   } else {
     const { data: property } = await supabase
       .from("properties")
-      .select("id, title")
+      .select("id, title, brochure_path")
       .eq("id", body.property_id)
       .eq("is_active", true)
       .maybeSingle();
     if (!property) return res.status(400).json({ error: "Choose a property." });
     lead.property_id = property.id;
     lead.property_title = property.title;
+    brochurePath = property.brochure_path;
   }
 
   const { error } = await supabase.from("leads").insert(lead);
@@ -328,7 +358,16 @@ app.post("/api/leads", leadLimiter, async (req, res) => {
     return res.status(500).json({ error: "Could not save your request. Please call us." });
   }
   sendLeadEmail(lead);
-  res.status(201).json({ ok: true });
+  let brochureUrl = null;
+  if (leadType === "brochure" && brochurePath) {
+    const { data: signed, error: signError } = await supabase.storage
+      .from("brochures")
+      .createSignedUrl(brochurePath, 600);
+    if (signError) console.error(signError);
+    brochureUrl = signed ? signed.signedUrl : null;
+  }
+
+  res.status(201).json({ ok: true, brochureUrl });
 });
 
 const PORT = process.env.PORT || 3000;
