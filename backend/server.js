@@ -231,6 +231,48 @@ app.get("/api/config", (req, res) => {
   res.json({ turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || "" });
 });
 
+// ---------- NEW: Email alert for new leads ----------
+const LEAD_LABELS = { site_visit: "Site visit", brochure: "Brochure request", sell: "Wants to sell" };
+
+async function sendLeadEmail(lead) {
+  if (!process.env.RESEND_API_KEY || !process.env.ADMIN_EMAIL) return;
+
+  const s = lead.seller_details || {};
+  const details = lead.lead_type === "sell"
+    ? `Land: ${s.location}, ${s.size}\nExpected price: ${s.price || "not given"}\nApproval: ${s.approval}`
+    : `Property: ${lead.property_title}`;
+
+  const text = [
+    `New lead from the My Dream Square website`,
+    ``,
+    `Type: ${LEAD_LABELS[lead.lead_type]}`,
+    `Name: ${lead.name}`,
+    `Phone: +91 ${lead.phone}`,
+    details,
+    ``,
+    `Call them soon. All leads: https://my-dream-square-frontend.vercel.app/admin.html`
+  ].join("\n");
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: "My Dream Square <onboarding@resend.dev>",
+        to: [process.env.ADMIN_EMAIL],
+        subject: `New lead: ${LEAD_LABELS[lead.lead_type]} - ${lead.name}`,
+        text
+      })
+    });
+    if (!res.ok) console.error("Lead email failed", res.status, await res.text());
+  } catch (err) {
+    console.error("Lead email failed", err);
+  }
+}
+
 // ---------- NEW: Public lead form ----------
 const leadLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -285,6 +327,7 @@ app.post("/api/leads", leadLimiter, async (req, res) => {
     console.error(error);
     return res.status(500).json({ error: "Could not save your request. Please call us." });
   }
+  sendLeadEmail(lead);
   res.status(201).json({ ok: true });
 });
 
