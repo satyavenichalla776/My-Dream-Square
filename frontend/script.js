@@ -182,7 +182,6 @@ function openDetails(p) {
 
 // ---------- Booking (site visit / brochure) ----------
 let intent = "site_visit"; // or "brochure"
-let resendInterval = null;
 
 function startBooking(propertyId, action) {
   intent = action === "brochure" ? "brochure" : "site_visit";
@@ -195,34 +194,17 @@ function startBooking(propertyId, action) {
     $("#v-property").add(opt);
     $("#v-property").value = propertyId;
   }
-  $("#v-send").textContent = intent === "brochure" ? "Send OTP to get brochure" : "Send OTP";
+  $("#v-send").textContent = intent === "brochure" ? "Get brochure" : "Book my visit";
   $("#visit").scrollIntoView({ behavior: "smooth" });
   setTimeout(() => $("#v-name").focus({ preventScroll: true }), 500);
 }
 
 function showStep(name) {
-  ["details", "otp", "done"].forEach((s) => { $(`#step-${s}`).hidden = s !== name; });
+  ["details", "done"].forEach((s) => { $(`#step-${s}`).hidden = s !== name; });
 }
 
 function updateSendButton() {
   $("#v-send").disabled = !$("#v-consent").checked;
-}
-
-function startResendTimer() {
-  let left = 60;
-  $("#v-resend").disabled = true;
-  $("#v-resend").innerHTML = `Resend code in <span id="resend-timer">${left}</span>s`;
-  clearInterval(resendInterval);
-  resendInterval = setInterval(() => {
-    left -= 1;
-    if (left <= 0) {
-      clearInterval(resendInterval);
-      $("#v-resend").disabled = false;
-      $("#v-resend").textContent = "Resend code";
-    } else {
-      $("#resend-timer").textContent = left;
-    }
-  }, 1000);
 }
 
 async function handleSendOtp(e) {
@@ -289,26 +271,6 @@ async function handleSendOtp(e) {
   }
 }
 
-function handleVerify() {
-  const code = $("#v-otp").value.trim();
-  if (!/^\d{6}$/.test(code)) {
-    $("#otp-error").textContent = "Enter the 6-digit code from the SMS.";
-    return;
-  }
-  $("#otp-error").textContent = "";
-  clearInterval(resendInterval);
-
-  // Week 5-6: confirm the code with Firebase, then POST /api/leads with the ID token
-  const p = properties.find((x) => x.id === $("#v-property").value);
-  const name = $("#v-name").value.trim().split(" ")[0];
-  $("#done-text").textContent = intent === "brochure"
-    ? `Thanks, ${name}. The ${p.title} brochure will open here once the backend is connected (Week 6).`
-    : `Thanks, ${name}. Our team will call you today to fix a time to visit ${p.title}, ${p.location}.`;
-  $("#step-done h3").textContent = intent === "brochure" ? "Number verified" : "Visit request confirmed";
-  showStep("done");
-}
-
-// ---------- Sell form ----------
 async function handleSell(e) {
   e.preventDefault();
   const err = $("#s-error");
@@ -449,14 +411,10 @@ function wireEvents() {
   $("#visit-form").addEventListener("submit", handleSendOtp);
   $("#v-phone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); });
   $("#s-phone").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); });
-  $("#v-otp").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D/g, ""); });
-  $("#v-verify").addEventListener("click", handleVerify);
-  $("#v-change").addEventListener("click", () => { clearInterval(resendInterval); showStep("details"); });
-  $("#v-resend").addEventListener("click", startResendTimer);
   $("#v-again").addEventListener("click", () => {
     $("#visit-form").reset();
     intent = "site_visit";
-    $("#v-send").textContent = "Send OTP";
+    $("#v-send").textContent = "Book my visit";
     updateSendButton();
     showStep("details");
   });

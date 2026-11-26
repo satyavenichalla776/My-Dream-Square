@@ -107,7 +107,7 @@
       <div class="wrap visit-grid">
         <div>
           <h2>Book a free site visit</h2>
-          <p>Pick a property and share your mobile number. We send a 6-digit code to confirm it's really you, then our team calls to fix a time. We pick you up from the nearest metro station.</p>
+          <p>Pick a property and share your name and mobile number. Our team calls you to fix a time. We pick you up from the nearest metro station.</p>
           <ul class="checks">
             <li>No charges for the visit</li>
             <li>Original HMDA and RERA documents shown at the site</li>
@@ -139,21 +139,6 @@
             </label>
             <p class="form-error" id="v-error" role="alert"></p>
             <button type="submit" class="btn btn-full" id="v-send" disabled>Book my visit</button>
-          </div>
-
-          <div id="step-otp" hidden>
-            <p>We sent a 6-digit code to <strong id="otp-phone"></strong>.</p>
-            <label class="field">
-              <span>Enter the code</span>
-              <input type="text" id="v-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="otp-input">
-            </label>
-            <p class="demo-note">Demo mode: SMS is not connected yet, so any 6 digits will work. Real OTP comes in Week 5.</p>
-            <p class="form-error" id="otp-error" role="alert"></p>
-            <button type="button" class="btn btn-full" id="v-verify">Confirm visit</button>
-            <div class="otp-actions">
-              <button type="button" class="link-btn" id="v-change">Change number</button>
-              <button type="button" class="link-btn" id="v-resend" disabled>Resend code in <span id="resend-timer">60</span>s</button>
-            </div>
           </div>
 
           <div id="step-done" hidden class="done">
