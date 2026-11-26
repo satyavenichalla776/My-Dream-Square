@@ -11,9 +11,20 @@ const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
 app.set("trust proxy", 1);                             // NEW
-app.use(cors());
+const ALLOWED_ORIGINS = [
+  "https://my-dream-square-frontend.vercel.app",
+  "http://localhost:3000"
+];
+app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());                               // NEW
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set("X-Frame-Options", "DENY");
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  next();
+});
 
 // NEW: on your laptop, also serve the website from this server
 app.use(express.static(path.join(__dirname, "..", "frontend")));
