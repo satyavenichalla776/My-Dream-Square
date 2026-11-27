@@ -4,8 +4,7 @@
 // SAMPLE_PROPERTIES with data from GET /api/properties.
 // =========================================================
 
-const WHATSAPP_NUMBER = "919000000000"; // sample: replace with the real office number (country code, no +)
-
+const WHATSAPP_NUMBER = "917416318299"; // real WhatsApp number (country code, no +)
 const SAMPLE_PROPERTIES = [
   {
     id: "p1", title: "Green Valley Open Plots", location: "Shamshabad", type: "open_plot",
