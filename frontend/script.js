@@ -102,9 +102,14 @@ function villaVisual() {
 }
 
 // ---------- Rendering ----------
-function renderCards(list) {
+const PAGE_SIZE = 6;          // how many cards to show at a time
+let visibleCount = PAGE_SIZE; // how many cards are shown right now
+let lastList = [];            // the list we are showing (all, or filtered)
+function renderCards(list, reset = true) {
+  if (reset) visibleCount = PAGE_SIZE;
+  lastList = list;
   const grid = $("#property-grid");
-  grid.innerHTML = list.map((p) => {
+  grid.innerHTML = list.slice(0, visibleCount).map((p) => {
     const sold = p.status === "sold_out";
     const visual = p.image
       ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" loading="lazy">`
@@ -134,9 +139,15 @@ function renderCards(list) {
 
   $("#empty-state").hidden = list.length > 0;
   const open = list.filter((p) => p.status !== "sold_out").length;
+  const shown = Math.min(visibleCount, list.length);
   $("#result-count").textContent = list.length
-    ? `Showing ${list.length} ${list.length === 1 ? "property" : "properties"}, ${open} open for booking`
+    ? `Showing ${shown} of ${list.length} ${list.length === 1 ? "property" : "properties"}, ${open} open for booking`
     : "";
+
+  const remaining = list.length - shown;
+  const moreBtn = $("#show-more");
+  moreBtn.hidden = remaining <= 0;
+  moreBtn.textContent = `Show more properties (${remaining} more)`;
 }
 
 function fillDropdowns() {
@@ -379,6 +390,10 @@ function wireEvents() {
     $("#listings").scrollIntoView({ behavior: "smooth" });
   });
   ["#f-location", "#f-budget", "#f-type"].forEach((id) => $(id).addEventListener("change", applyFilters));
+  $("#show-more").addEventListener("click", () => {
+    visibleCount += PAGE_SIZE;
+    renderCards(lastList, false);
+  });
   $("#reset-filters").addEventListener("click", () => {
     $("#search-form").reset();
     applyFilters();
