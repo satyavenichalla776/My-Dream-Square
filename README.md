@@ -81,4 +81,4 @@ ADMIN_EMAIL=
 
 ## Author
 
-Built by **Satya** as a step-by-step learning project (8 weeks), from a static page to a live, secure full-stack website.
+Built by **Satyaveni** as a step-by-step learning project (8 weeks), from a static page to a live, secure full-stack website.
