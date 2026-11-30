@@ -512,6 +512,15 @@ async function loadProperties() {
 
 async function init() {
   $("#result-count").textContent = "Loading properties…";
+  const skeletonCard = `
+    <article class="property skeleton" aria-hidden="true">
+      <div class="sk sk-img"></div>
+      <div class="sk sk-line short"></div>
+      <div class="sk sk-line title"></div>
+      <div class="sk sk-line"></div>
+      <div class="sk sk-line short"></div>
+    </article>`;
+  $("#property-grid").innerHTML = skeletonCard.repeat(3);
   properties = await loadProperties();
   fillDropdowns();
   renderCards(properties);
