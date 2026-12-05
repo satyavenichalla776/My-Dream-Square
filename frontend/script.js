@@ -11,42 +11,42 @@ const SAMPLE_PROPERTIES = [
     priceLabel: "₹48 Lakhs", priceValue: 4800000, sizeLabel: "200 sq yd", status: "available",
     approval: "HMDA & TG RERA approved (sample)", reraNo: "Sample RERA No.",
     amenities: ["Gated layout", "40 ft BT roads", "Underground drainage", "Avenue plantation", "12 km to RGI Airport"],
-    mapQuery: "Shamshabad, Hyderabad", image: ""
+    mapQuery: "Shamshabad, Hyderabad", image: "", photoPaths: []
   },
   {
     id: "p2", title: "Lake View Villas", location: "Gachibowli", type: "villa",
     priceLabel: "₹2.8 Cr", priceValue: 28000000, sizeLabel: "2400 sq ft, 3 BHK", status: "available",
     approval: "TG RERA approved (sample)", reraNo: "Sample RERA No.",
     amenities: ["Clubhouse", "Swimming pool", "24/7 security", "Power backup", "Near financial district"],
-    mapQuery: "Gachibowli, Hyderabad", image: ""
+    mapQuery: "Gachibowli, Hyderabad", image: "", photoPaths: []
   },
   {
     id: "p3", title: "Mokila Meadows", location: "Mokila", type: "open_plot",
     priceLabel: "₹60 Lakhs", priceValue: 6000000, sizeLabel: "250 sq yd", status: "sold_out",
     approval: "HMDA approved (sample)", reraNo: "Sample RERA No.",
     amenities: ["Gated layout", "Children's park", "Water connection", "Street lights"],
-    mapQuery: "Mokila, Hyderabad", image: ""
+    mapQuery: "Mokila, Hyderabad", image: "", photoPaths: []
   },
   {
     id: "p4", title: "Kollur Gardens", location: "Kollur", type: "open_plot",
     priceLabel: "₹35 Lakhs", priceValue: 3500000, sizeLabel: "167 sq yd", status: "available",
     approval: "HMDA approved (sample)", reraNo: "Sample RERA No.",
     amenities: ["Close to ORR exit", "30 ft roads", "Compound wall", "Overhead tank"],
-    mapQuery: "Kollur, Hyderabad", image: ""
+    mapQuery: "Kollur, Hyderabad", image: "", photoPaths: []
   },
   {
     id: "p5", title: "Shankarpally Courtyard Villas", location: "Shankarpally", type: "villa",
     priceLabel: "₹1.2 Cr", priceValue: 12000000, sizeLabel: "1800 sq ft, 3 BHK", status: "booked",
     approval: "TG RERA approved (sample)", reraNo: "Sample RERA No.",
     amenities: ["Private garden", "Covered parking", "Rainwater harvesting", "Gated community"],
-    mapQuery: "Shankarpally, Hyderabad", image: ""
+    mapQuery: "Shankarpally, Hyderabad", image: "", photoPaths: []
   },
   {
     id: "p6", title: "Adibatla Sunrise Layout", location: "Adibatla", type: "open_plot",
     priceLabel: "₹29 Lakhs", priceValue: 2900000, sizeLabel: "150 sq yd", status: "available",
     approval: "HMDA approved (sample)", reraNo: "Sample RERA No.",
     amenities: ["Near aerospace SEZ", "Black-top roads", "Electricity lines", "Gated entrance"],
-    mapQuery: "Adibatla, Hyderabad", image: ""
+    mapQuery: "Adibatla, Hyderabad", image: "", photoPaths: []
   }
 ];
 
@@ -177,8 +177,67 @@ function applyFilters() {
 
 // ---------- Details dialog ----------
 let currentDetail = null;
+let galleryIndex = 0;
+let galleryPhotos = [];
+
+function renderGallery(photos, type) {
+  galleryPhotos = photos;
+  galleryIndex = 0;
+  const main = $("#g-main");
+  const thumbs = $("#g-thumbs");
+  const counter = $("#g-counter");
+
+  if (photos.length === 0) {
+    main.innerHTML = type === "villa" ? villaVisual() : plotVisual();
+    thumbs.innerHTML = "";
+    counter.textContent = "";
+    $("#g-prev").hidden = true;
+    $("#g-next").hidden = true;
+    return;
+  }
+
+  $("#g-prev").hidden = photos.length <= 1;
+  $("#g-next").hidden = photos.length <= 1;
+
+  function showSlide(i) {
+    galleryIndex = i;
+    main.innerHTML = `<img src="${escapeHtml(photos[i])}" alt="Photo ${i + 1}">`;
+    counter.textContent = `${i + 1} / ${photos.length}`;
+    $("#g-prev").disabled = i === 0;
+    $("#g-next").disabled = i === photos.length - 1;
+    thumbs.querySelectorAll("img").forEach((t, ti) => t.classList.toggle("active", ti === i));
+  }
+
+  thumbs.innerHTML = photos.map((url, i) =>
+    `<img src="${escapeHtml(url)}" alt="Thumbnail ${i + 1}" data-slide="${i}">`
+  ).join("");
+  showSlide(0);
+
+  thumbs.onclick = (e) => {
+    if (e.target.dataset.slide !== undefined) showSlide(Number(e.target.dataset.slide));
+  };
+}
+
+function galleryNav(dir) {
+  const next = galleryIndex + dir;
+  if (next >= 0 && next < galleryPhotos.length) {
+    renderGallerySlide(next);
+  }
+}
+
+function renderGallerySlide(i) {
+  galleryIndex = i;
+  $("#g-main").innerHTML = `<img src="${escapeHtml(galleryPhotos[i])}" alt="Photo ${i + 1}">`;
+  $("#g-counter").textContent = `${i + 1} / ${galleryPhotos.length}`;
+  $("#g-prev").disabled = i === 0;
+  $("#g-next").disabled = i === galleryPhotos.length - 1;
+  $("#g-thumbs").querySelectorAll("img").forEach((t, ti) => t.classList.toggle("active", ti === i));
+}
+
 function openDetails(p) {
   currentDetail = p;
+  const photos = p.photoPaths || [];
+  renderGallery(photos, p.type);
   $("#d-loc").textContent = `${p.location}, ${TYPE_TEXT[p.type]}`;
   $("#d-title").textContent = p.title;
   $("#d-price").textContent = p.priceLabel;
@@ -416,6 +475,8 @@ function wireEvents() {
     else startBooking(id, btn.dataset.action);
   });
 
+  $("#g-prev").addEventListener("click", () => galleryNav(-1));
+  $("#g-next").addEventListener("click", () => galleryNav(1));
   $("#d-close").addEventListener("click", () => $("#details").close());
   $("#details").addEventListener("click", (e) => { if (e.target.id === "details") $("#details").close(); });
   $("#d-book").addEventListener("click", () => { $("#details").close(); startBooking(currentDetail.id, "book"); });
@@ -494,7 +555,8 @@ function fromDatabase(row) {
     reraNo: row.rera_no || "",
     amenities: row.amenities || [],
     mapQuery: row.map_query || row.location,
-    image: (row.photo_paths && row.photo_paths[0]) || ""
+    image: (row.photo_paths && row.photo_paths[0]) || "",
+    photoPaths: row.photo_paths || []
   };
 }
 
@@ -508,6 +570,89 @@ async function loadProperties() {
     console.warn("Could not reach the server, showing sample data.", err);
     return SAMPLE_PROPERTIES;
   }
+}
+
+// ---------- Sticky mobile CTA ----------
+function wireMobileCTA() {
+  const bar = $("#mobile-cta");
+  if (!bar) return;
+  const hero = $(".hero");
+  const observer = new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting;
+    bar.hidden = !show;
+    bar.setAttribute("aria-hidden", show ? "false" : "true");
+  }, { threshold: 0 });
+  observer.observe(hero);
+}
+
+// ---------- Stats counter animation ----------
+function animateCounters() {
+  const stats = document.querySelectorAll(".stat[data-count]");
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target;
+      observer.unobserve(el);
+      const target = Number(el.dataset.count);
+      const numEl = el.querySelector(".stat-number");
+      const suffix = target >= 100 ? "+" : "";
+      const duration = 1200;
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        numEl.textContent = current + suffix;
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }, { threshold: 0.3 });
+  stats.forEach((s) => observer.observe(s));
+}
+
+// ---------- EMI calculator ----------
+function formatINR(n) {
+  const s = Math.round(n).toString();
+  if (s.length <= 3) return "₹" + s;
+  const last3 = s.slice(-3);
+  const rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+  return "₹" + rest + "," + last3;
+}
+
+function calculateEMI() {
+  const price = Number($("#emi-price").value.replace(/[^0-9]/g, "")) || 0;
+  const downPct = Number($("#emi-down").value);
+  const years = Number($("#emi-tenure").value);
+  const rate = Number($("#emi-rate").value);
+
+  $("#emi-down-val").textContent = downPct + "%";
+  $("#emi-tenure-val").textContent = years + (years === 1 ? " year" : " years");
+  $("#emi-rate-val").textContent = rate + "%";
+
+  const loan = price * (1 - downPct / 100);
+  const months = years * 12;
+  const r = rate / 100 / 12;
+
+  let emi = 0;
+  if (r > 0 && months > 0 && loan > 0) {
+    emi = loan * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+  }
+
+  const totalPayable = emi * months;
+  const totalInterest = totalPayable - loan;
+
+  $("#emi-amount").textContent = formatINR(emi);
+  $("#emi-loan").textContent = formatINR(loan);
+  $("#emi-interest").textContent = formatINR(totalInterest);
+  $("#emi-total").textContent = formatINR(totalPayable);
+}
+
+function wireEMI() {
+  ["#emi-price", "#emi-down", "#emi-tenure", "#emi-rate"].forEach((id) => {
+    $(id).addEventListener("input", calculateEMI);
+  });
+  calculateEMI();
 }
 
 async function init() {
@@ -526,5 +671,8 @@ async function init() {
   renderCards(properties);
   drawSitePlan();
   wireEvents();
+  wireEMI();
+  animateCounters();
+  wireMobileCTA();
 }
 init();

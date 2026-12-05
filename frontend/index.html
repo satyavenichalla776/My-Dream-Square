@@ -99,6 +99,31 @@
       </div>
     </section>
 
+    <!-- STATS COUNTER -->
+    <section class="stats-bar" aria-labelledby="stats-title">
+      <div class="wrap">
+        <h2 id="stats-title" class="stats-title">Trusted by families across Hyderabad</h2>
+      <div class="stats-grid">
+        <div class="stat" data-count="150">
+          <strong class="stat-number">0+</strong>
+          <span>Plots sold</span>
+        </div>
+        <div class="stat" data-count="12">
+          <strong class="stat-number">0</strong>
+          <span>Layouts listed</span>
+        </div>
+        <div class="stat" data-count="6">
+          <strong class="stat-number">0</strong>
+          <span>Locations</span>
+        </div>
+        <div class="stat" data-count="500">
+          <strong class="stat-number">0+</strong>
+          <span>Site visits done</span>
+        </div>
+      </div>
+      </div>
+    </section>
+
     <!-- WHY CHOOSE US -->
     <section class="why" aria-labelledby="why-title">
       <div class="wrap">
@@ -128,6 +153,45 @@
       </div>
     </section>
 
+    <!-- TESTIMONIALS -->
+    <section class="section testimonials" aria-labelledby="test-title">
+      <div class="wrap">
+        <h2 id="test-title">What our buyers say</h2>
+        <div class="testimonial-grid">
+          <blockquote class="testimonial-card">
+            <p>"We visited three layouts before choosing Green Valley. The documents were clear, the roads were already built, and the team picked us up from the metro. Registration was smooth."</p>
+            <footer>
+              <div class="testimonial-avatar">RK</div>
+              <div>
+                <strong>Rajesh K.</strong>
+                <span>Bought plot in Shamshabad, 2025</span>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="testimonial-card">
+            <p>"I was nervous buying my first plot. They showed me all original HMDA papers at the site itself. No hidden charges, no pressure. I recommend them to anyone looking in Kollur."</p>
+            <footer>
+              <div class="testimonial-avatar">PS</div>
+              <div>
+                <strong>Priya S.</strong>
+                <span>Bought plot in Kollur, 2025</span>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="testimonial-card">
+            <p>"My family wanted a villa close to the financial district. The Dream Square team helped us compare three options and even arranged a second visit with my parents. Very professional."</p>
+            <footer>
+              <div class="testimonial-avatar">AM</div>
+              <div>
+                <strong>Arjun M.</strong>
+                <span>Bought villa in Gachibowli, 2024</span>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
     <!-- LISTINGS -->
     <section id="listings" class="section">
       <div class="wrap">
@@ -142,6 +206,56 @@
         <div id="empty-state" class="empty" hidden>
           <p>No property matches these filters. Try a wider budget or choose "All locations".</p>
           <button type="button" class="btn btn-ghost" id="reset-filters">Clear filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EMI CALCULATOR -->
+    <section id="emi" class="section emi-section">
+      <div class="wrap emi-grid">
+        <div>
+          <h2>Can you afford it? Check your EMI</h2>
+          <p>Most banks offer home loans for plots and villas. Use this calculator to estimate your monthly payment before you visit.</p>
+          <ul class="checks emi-checks">
+            <li>Loan rates from 8.5% for salaried buyers</li>
+            <li>Up to 75% financing on approved plots</li>
+            <li>No prepayment penalty on floating-rate loans</li>
+          </ul>
+        </div>
+        <div class="panel emi-panel">
+          <div class="emi-fields">
+            <label class="field">
+              <span>Property price (₹)</span>
+              <input type="text" id="emi-price" inputmode="numeric" placeholder="e.g. 4800000" value="4800000">
+            </label>
+            <label class="field">
+              <span>Down payment (%)</span>
+              <input type="range" id="emi-down" min="10" max="60" value="25" step="5">
+              <span class="range-val" id="emi-down-val">25%</span>
+            </label>
+            <label class="field">
+              <span>Loan tenure (years)</span>
+              <input type="range" id="emi-tenure" min="5" max="30" value="20" step="1">
+              <span class="range-val" id="emi-tenure-val">20 years</span>
+            </label>
+            <label class="field">
+              <span>Interest rate (%)</span>
+              <input type="range" id="emi-rate" min="7" max="14" value="9" step="0.25">
+              <span class="range-val" id="emi-rate-val">9%</span>
+            </label>
+          </div>
+          <div class="emi-result" id="emi-result">
+            <div class="emi-monthly">
+              <span class="emi-label">Monthly EMI</span>
+              <strong id="emi-amount">₹32,364</strong>
+            </div>
+            <dl class="emi-breakdown">
+              <div><dt>Loan amount</dt><dd id="emi-loan">₹36,00,000</dd></div>
+              <div><dt>Total interest</dt><dd id="emi-interest">₹41,67,360</dd></div>
+              <div><dt>Total payable</dt><dd id="emi-total">₹77,67,360</dd></div>
+            </dl>
+          </div>
+          <p class="emi-disclaimer">Estimates only. Actual rates depend on your bank and credit score.</p>
         </div>
       </div>
     </section>
@@ -251,6 +365,15 @@
     <p class="wrap copyright">© 2026 My Dream Square. Prices, approvals and plot status shown are sample data.</p>
   </footer>
 
+  <!-- STICKY MOBILE CTA -->
+  <div class="mobile-cta" id="mobile-cta" hidden>
+    <a href="#visit" class="btn mobile-cta-book">Book free visit</a>
+    <a href="tel:+917416318299" class="btn mobile-cta-call">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Call now
+    </a>
+  </div>
+
   <a class="wa-float" id="wa-float" href="#" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
     <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.5 6.5 0 0 0 1.3 3.4 14.6 14.6 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.1-.3-.2-.6-.3z"/></svg>
     <span>Chat on WhatsApp</span>
@@ -260,6 +383,18 @@
   <dialog id="details" class="details" aria-labelledby="d-title">
     <div class="details-inner">
       <button class="close" id="d-close" aria-label="Close details">×</button>
+
+      <!-- Photo gallery -->
+      <div class="d-gallery" id="d-gallery">
+        <div class="gallery-main">
+          <button class="gallery-arrow gallery-prev" id="g-prev" aria-label="Previous photo">&#8249;</button>
+          <div class="gallery-img" id="g-main"></div>
+          <button class="gallery-arrow gallery-next" id="g-next" aria-label="Next photo">&#8250;</button>
+          <span class="gallery-counter" id="g-counter"></span>
+        </div>
+        <div class="gallery-thumbs" id="g-thumbs"></div>
+      </div>
+
       <p class="d-loc" id="d-loc"></p>
       <h3 id="d-title"></h3>
       <p class="d-price" id="d-price"></p>
